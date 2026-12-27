@@ -1,6 +1,6 @@
 ![Christmas 2026 — project header](images/header.jpg)
 
-# Christmas 2026 - Raspberry Pi Pico
+# Happy New Year / Christmas - Raspberry Pi Pico
 
 A small Christmas/Happy New Year-themed display project powered by a Raspberry Pi Pico (RP2040) and written in MicroPython.
 
