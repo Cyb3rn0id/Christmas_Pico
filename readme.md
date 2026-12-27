@@ -2,21 +2,22 @@
 
 # Christmas 2026 - Raspberry Pi Pico
 
-A small Christmas-themed display project powered by a Raspberry Pi Pico (RP2040) and written in MicroPython.
+A small Christmas/Happy New Year-themed display project powered by a Raspberry Pi Pico (RP2040) and written in MicroPython.
 
-The project brings together an animated ASCII-art Christmas tree, flashing coloured lights, falling snow, multilingual Christmas greetings and background music played from a microSD card through an I²S audio amplifier.
+The project brings together an animated ASCII-art Christmas tree, flashing coloured lights, falling snow, multilingual Christmas or Happy New Year greetings and background music played from a SD card through an I²S audio amplifier.
 
 ## Features
 
 - Animated ASCII-art Christmas tree with independently blinking coloured lights.
 - Falling snow with randomly generated snowflakes.
-- **75 Christmas greetings** in different languages and native writing systems, displayed cyclically.
-- Configurable greeting interval and second line of text (default: `2026`).
+- **75 Christmas or Happy New Year greetings** in different languages and native writing systems, displayed cyclically.
+- Configurable kind of greetings: Merry Christmar OR Happy New Year
+- Configurable greeting interval and second line of text (default: `2027ss`).
 - Automatic discovery and sequential playback of WAV music files from microSD.
 - Optional repeated playback of the entire playlist.
 - Volume adjustable from 0 to 100%, either in software or through an analogue potentiometer.
-- Automatic microSD initialisation retries after a cold start.
-- Continued animation if the microSD card or audio playback is unavailable.
+- Automatic SD initialisation retries after a cold start.
+- Continued animation if the SD card or audio playback is unavailable.
 - Centralised GPIO assignments
 - Diagnostic messages on REPL console
 - Self-contained MicroPython application: no external display drivers, font files or logo files are required.
@@ -29,7 +30,7 @@ The project brings together an animated ASCII-art Christmas tree, flashing colou
 | 1           | ILI9341 TFT display             | 3.2-inch SPI module, 240 × 320 pixels, with microSD slot and 3.3 V-compatible logic |
 | 1           | MAX98357A amplifier             | I²S mono Class-D audio amplifier breakout                                           |
 | 1           | Loudspeaker                     | 4–8 Ω, e.g. 3 W                                                                     |
-| 1           | microSD card                    | FAT32 formatted, with compatible PCM WAV files                                      |
+| 1           | SD card                         | FAT32 formatted, with compatible PCM WAV files loaded on                            |
 | 1           | Resistor                        | 220 Ω, 1/4 W, for the display backlight                                             |
 | 1           | Potentiometer                   | 10 kΩ linear, optional analogue volume control                                      |
 | 1           | Micro-USB cable                 | For programming and power                                                           |
@@ -60,9 +61,9 @@ The following connections correspond to the default GPIO definitions in `main.py
 
 The VCC and LED connections above are specific to the display module used in this build. Check the supply and backlight requirements of a different breakout before connecting it.
 
-### microSD card slot
+### SD card slot
 
-| microSD pin | Raspberry Pi Pico connection           | Physical pin |
+| SD pin      | Raspberry Pi Pico connection           | Physical pin |
 | ----------- | -------------------------------------- | ------------:|
 | SD_CS       | GP13                                   | 17           |
 | SD_MISO     | GP16                                   | 21           |
@@ -70,7 +71,7 @@ The VCC and LED connections above are specific to the display module used in thi
 | SD_SCK      | GP18                                   | 24           |
 | Power / GND | Are already supplied by the TFT module | —            |
 
-The display and microSD slot share the SPI0 clock and MOSI lines. Each device has its own chip-select signal so that the Pico can communicate with them independently.
+The display and SD slot share the SPI0 clock and MOSI lines. Each device has its own chip-select signal so that the Pico can communicate with them independently.
 
 ### MAX98357A I²S audio amplifier
 
@@ -104,13 +105,13 @@ The potentiometer acts as a voltage divider. Use only 3.3 V for the analogue inp
 
 1. Install a Raspberry Pi Pico MicroPython firmware build that supports `machine.I2S`
 2. Connect the hardware according to the wiring diagram and connection tables.
-3. Format a microSD card as FAT32 and copy one or more compatible WAV files to its root directory.
-4. Insert the microSD card into the TFT module's card slot.
+3. Format an SD card as FAT32 and copy one or more compatible WAV files to its root directory.
+4. Insert the SD card into the TFT module's card slot.
 5. Connect the Pico to your computer using a data-capable USB cable.
-6. Using Thonny or another MicroPython file-transfer tool, copy the project script to the Pico as `main.py`.
+6. Using Thonny or another MicroPython file-transfer tool, copy the project scripts to the Pico as `main.py` `greetings_christmas.py` and `greetings_new_year.py`
 7. Disconnect and reconnect power, or reset the Pico to start the application.
 
-The microSD card is mounted at `/sd` in read-only mode. 
+The SD card is mounted at `/sd` in read-only mode. 
 
 ## Configuration
 
@@ -118,27 +119,28 @@ All GPIO and user-adjustable settings are grouped near the beginning of `main.py
 
 ### Display and animation
 
-| Parameter                  | Default      | Description                                                |
-| -------------------------- | ------------ | ---------------------------------------------------------- |
-| `LANGUAGE_INTERVAL_MS`     | `1600`       | Duration of each translated greeting in milliseconds       |
-| `SECOND_ROW`               | `"2026"`     | Fixed text below the rotating greeting                     |
-| `STARTUP_LOGO_DURATION_MS` | `2500`       | Duration of the startup logo; set to 0 to disable it       |
-| `SNOW_COUNT`               | `42`         | Number of simultaneous snowflakes                          |
-| `FRAME_PAUSE`              | `15`         | Delay after each complete display refresh, in milliseconds |
-| `SPI_HZ`                   | `20_000_000` | SPI operating clock in hertz                               |
+| Parameter                  | Default      | Description                                                                        |
+| -------------------------- | ------------ | ---------------------------------------------------------------------------------- |
+| `LANGUAGE_INTERVAL_MS`     | `1600`       | Duration of each translated greeting in milliseconds                               |
+| `NEW_YEAR_MODE`            | `True`       | `True`: shows Happy New Year Greetings<br/>`False`: show Merry Christmas Greetings |
+| `SECOND_ROW`               | `"2027"`     | Fixed text below the rotating greetings                                            |
+| `STARTUP_LOGO_DURATION_MS` | `2500`       | Duration of the startup logo; set to 0 to disable it                               |
+| `SNOW_COUNT`               | `42`         | Number of simultaneous snowflakes                                                  |
+| `FRAME_PAUSE`              | `15`         | Delay after each complete display refresh, in milliseconds                         |
+| `SPI_HZ`                   | `20_000_000` | SPI operating clock in hertz                                                       |
 
 The second row is centred automatically. Strings of up to 15 ASCII characters are rendered at double size, strings of 16–30 characters are rendered at normal size, and longer strings are truncated. Use an empty string to hide the second row.
 
 ### Music and volume
 
-| Parameter                  | Default | Description                                                     |
-| -------------------------- | ------- | --------------------------------------------------------------- |
-| `MUSIC_ENABLED`            | `True`  | Enables background music                                        |
-| `MUSIC_DIRECTORY`          | `"/sd"` | Directory scanned for WAV files                                 |
-| `MUSIC_LOOP`               | `True`  | Repeats the complete playlist                                   |
-| `VOLUME_USE_POTENTIOMETER` | `False` | Selects analogue volume control                                 |
-| `MUSIC_VOLUME`             | `100`   | Fixed volume from 0 to 100%, when the potentiometer is disabled |
-| `PIN_VOLUME_POT`           | `26`    | GPIO used for the volume potentiometer (ADC0)                   |
+| Parameter                  | Default | Description                                                                                                                                  |
+| -------------------------- | ------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `MUSIC_ENABLED`            | `True`  | Enables background music                                                                                                                     |
+| `MUSIC_DIRECTORY`          | `"/sd"` | Directory scanned for WAV files                                                                                                              |
+| `MUSIC_LOOP`               | `True`  | Repeats the complete playlist                                                                                                                |
+| `VOLUME_USE_POTENTIOMETER` | `True`  | `True`: Adjust volume through a potentiometer on `PIN_VOLUME_POT` gpio<br/>`False`: no potentiometer, volume fixed at `MUSIC_VOLUME` percent |
+| `MUSIC_VOLUME`             | `100`   | Fixed volume from 0 to 100%, when the potentiometer is disabled                                                                              |
+| `PIN_VOLUME_POT`           | `26`    | GPIO used for the volume potentiometer (ADC0)                                                                                                |
 
 For a fixed volume of 40%:
 
@@ -156,7 +158,7 @@ PIN_VOLUME_POT = 26
 
 If a different analogue pin is needed, the standard Pico exposes GP26, GP27 and GP28 for external ADC inputs. Change the physical wiring accordingly.
 
-### microSD initialisation
+### SD initialisation
 
 | Parameter                | Default   | Description                                       |
 | ------------------------ | --------- | ------------------------------------------------- |
@@ -196,7 +198,7 @@ The display is updated in 32-row framebuffer bands. This requires approximately 
 
 The Christmas tree is drawn using ASCII characters, while the multilingual greetings and startup logo use embedded monochrome bitmaps. This allows different writing systems to be displayed without installing additional fonts.
 
-Music is streamed from the microSD card using non-blocking I²S. The audio player is serviced between display band updates so the animation and music can run together. Volume control scales the PCM samples before sending them to the amplifier.
+Music is streamed from the SD card using non-blocking I²S. The audio player is serviced between display band updates so the animation and music can run together. Volume control scales the PCM samples before sending them to the amplifier.
 
 ## Troubleshooting
 
